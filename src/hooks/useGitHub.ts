@@ -31,6 +31,9 @@ export interface GitHubRepo {
 
 const API = "https://api.github.com";
 
+// Repos that aren't projects: the profile README repo and scratch repos.
+const HIDDEN_REPOS = new Set([profile.githubUser.toLowerCase(), "test-project"]);
+
 // Tiny in-memory cache so the user and projects apps don't double-fetch.
 let userCache: GitHubUser | null = null;
 let reposCache: GitHubRepo[] | null = null;
@@ -71,7 +74,7 @@ export function useGitHubRepos() {
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((data: GitHubRepo[]) => {
         const cleaned = data
-          .filter((r) => !r.fork)
+          .filter((r) => !r.fork && !HIDDEN_REPOS.has(r.name.toLowerCase()))
           .sort((a, b) => b.stargazers_count - a.stargazers_count || +new Date(b.updated_at) - +new Date(a.updated_at));
         reposCache = cleaned;
         if (active) setRepos(cleaned);

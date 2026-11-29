@@ -12,7 +12,7 @@ export const profile = {
   instagram: "https://www.instagram.com/arwin_karir/",
   instagramHandle: "arwin_karir",
   blurb:
-    "I study Computer Engineering at the University of Toronto and build software across product engineering, GPU systems, and computer vision. At SellStatic, I ship reliable AI-ad workflows. My recent work also includes a faster CUDA attention kernel and LumiSense, a Raspberry Pi lighting-analysis system for the UofT Sustainability Office.",
+    "I study Computer Engineering at the University of Toronto and build software across product engineering, LLM and GPU systems, and computer vision. At SellStatic, I ship reliable AI-ad workflows. My recent work includes Jev, a cost-aware LLM gateway; a faster CUDA attention kernel; LumiSense, a Raspberry Pi lighting-analysis system for the UofT Sustainability Office; and native Mac apps like DynamicIsland4Mac and Altman Meter.",
   education: {
     school: "University of Toronto",
     degree: "BASc in Computer Engineering (PEY Co-op)",
@@ -39,6 +39,23 @@ export const profile = {
         { name: "C++", logo: "https://cdn.simpleicons.org/cplusplus/00599C" },
         { name: "ONNX", logo: "https://cdn.simpleicons.org/onnx/005CED" },
         { name: "OpenCV", logo: "https://cdn.simpleicons.org/opencv/5C3EE8" },
+      ],
+    },
+    {
+      name: "Native macOS apps",
+      items: [
+        { name: "Swift", logo: "https://cdn.simpleicons.org/swift/F05138" },
+        { name: "macOS", logo: "https://cdn.simpleicons.org/macos/8E8E93" },
+        { name: "Xcode", logo: "https://cdn.simpleicons.org/xcode/147EFB" },
+      ],
+    },
+    {
+      name: "Infrastructure and tooling",
+      items: [
+        { name: "Docker", logo: "https://cdn.simpleicons.org/docker/2496ED" },
+        { name: "FastAPI", logo: "https://cdn.simpleicons.org/fastapi/009688" },
+        { name: "Linux", logo: "https://cdn.simpleicons.org/linux/FCC624" },
+        { name: "Git", logo: "https://cdn.simpleicons.org/git/F05032" },
       ],
     },
   ],

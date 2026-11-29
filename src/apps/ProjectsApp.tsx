@@ -1,11 +1,33 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useGitHubRepos } from "../hooks/useGitHub";
 import { profile } from "../data/profile";
 import { Icon } from "../os/Icon";
 import { RepoList } from "./RepoList";
 
-const featured = [
+interface FeaturedProject {
+  id: string;
+  /** GitHub repo name under profile.github, or null when the source is private. */
+  repo: string | null;
+  title: string;
+  area: string;
+  dates: string;
+  description: string;
+  result: string;
+  detail: string;
+  image: string;
+  imageAlt: string;
+  tags: string[];
+  /** In-site write-up. */
+  article?: string;
+  /** Live product. */
+  site?: string;
+  /** Screen-recorded demo, played inline. */
+  video?: string;
+}
+
+const featured: FeaturedProject[] = [
   {
+    id: "jev",
     repo: "jev-llm-gateway",
     title: "Jev LLM Gateway",
     area: "LLM systems",
@@ -17,9 +39,9 @@ const featured = [
     image: "/visuals/jev-gateway-thumb.svg",
     imageAlt: "Pixel diagram of a prompt passing through a router to small, medium, and frontier model tiers",
     tags: ["Python", "FastAPI", "Ollama", "Docker"],
-    article: null,
   },
   {
+    id: "cuda",
     repo: "CUDA-Attention-Softmax",
     title: "CUDA Optimization of Fused Causal Softmax",
     area: "GPU systems",
@@ -34,6 +56,7 @@ const featured = [
     article: "/cuda-optimization-softmax",
   },
   {
+    id: "lumisense",
     repo: "LumiSense",
     title: "LumiSense AI",
     area: "Computer vision",
@@ -45,22 +68,65 @@ const featured = [
     image: "/visuals/lumisense-thumb.svg",
     imageAlt: "Floor plan of a room shaded by estimated light level, with 13 reference measurement spots",
     tags: ["PyTorch", "ONNX", "OpenCV", "Raspberry Pi"],
-    article: null,
   },
-] as const;
+  {
+    id: "still",
+    repo: null,
+    title: "Still",
+    area: "Social platform",
+    dates: "August 2026–present",
+    description:
+      "A discovery and collaboration network that keeps hackathon projects alive by matching open-source projects with people who want to contribute.",
+    result: "70 test files",
+    detail: "across Vitest unit and Playwright end-to-end suites",
+    image: "/projects/still/thumb.jpg",
+    imageAlt: "Still's home feed, with a post composer, a builder's update, and projects matched to the viewer",
+    tags: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
+    site: "https://still-testing.vercel.app/",
+  },
+  {
+    id: "dynamic-island",
+    repo: "dynamic-island-mac",
+    title: "DynamicIsland4Mac",
+    area: "macOS app",
+    dates: "November 2026",
+    description:
+      "An open-source Dynamic Island for the MacBook notch that tracks every Claude Code and Codex session, plus now-playing, battery, calendar, and a file shelf.",
+    result: "Live agent sessions",
+    detail: "with alerts when one needs you, via observe-only hooks",
+    image: "/projects/dynamic-island/thumb.jpg",
+    imageAlt: "The expanded island under the MacBook notch, listing two running coding-agent sessions",
+    tags: ["Swift", "SwiftUI", "AppKit"],
+    video: "/projects/dynamic-island/demo.mp4",
+  },
+  {
+    id: "altman-meter",
+    repo: "altman-meter",
+    title: "Altman Meter",
+    area: "macOS app",
+    dates: "November 2026",
+    description:
+      "A menu bar app and desktop widget for the numbers that matter when running local AI models, with Sam Altman's mood reacting to how much RAM sits idle.",
+    result: "8 live metrics",
+    detail: "RAM, GPU, CPU, swap, heat, and disk, all on-device",
+    image: "/projects/altman-meter/thumb.jpg",
+    imageAlt: "The Altman Meter menu bar panel: a furious caricature beside RAM, free disk, and battery bars",
+    tags: ["Swift", "SwiftUI", "WidgetKit"],
+    video: "/projects/altman-meter/demo.mp4",
+  },
+];
+
+const featuredRepos = new Set(featured.flatMap((item) => (item.repo ? [item.repo.toLowerCase()] : [])));
 
 export function ProjectsApp() {
   const { repos, loading, error } = useGitHubRepos();
+  const [openDemo, setOpenDemo] = useState<string | null>(null);
   const remaining = useMemo(
-    () =>
-      repos.filter(
-        (repo) =>
-          !repo.fork &&
-          !repo.archived &&
-          !featured.some((item) => item.repo.toLowerCase() === repo.name.toLowerCase()),
-      ),
+    () => repos.filter((repo) => !repo.fork && !repo.archived && !featuredRepos.has(repo.name.toLowerCase())),
     [repos],
   );
+
+  const toggleDemo = (id: string) => setOpenDemo((current) => (current === id ? null : id));
 
   return (
     <div className="app app--framed projects">
@@ -83,17 +149,36 @@ export function ProjectsApp() {
         </h2>
         <div className="projlist">
           {featured.map((project) => {
-            const primaryHref = project.article ?? `${profile.github}/${project.repo}`;
+            const source = project.repo ? `${profile.github}/${project.repo}` : null;
+            const demoOpen = openDemo === project.id;
+            const thumbImage = <img src={project.image} alt={project.imageAlt} />;
+            const outbound = project.article ? undefined : (project.site ?? source ?? undefined);
             return (
-              <article className="proj" key={project.repo}>
-                <a
-                  className="proj__thumb"
-                  href={primaryHref}
-                  target={project.article ? undefined : "_blank"}
-                  rel="noreferrer"
-                >
-                  <img src={project.image} alt={project.imageAlt} />
-                </a>
+              <article className="proj" key={project.id}>
+                {project.video ? (
+                  <button
+                    type="button"
+                    className="proj__thumb proj__thumb--video"
+                    onClick={() => toggleDemo(project.id)}
+                    aria-expanded={demoOpen}
+                    aria-controls={`demo-${project.id}`}
+                    aria-label={`${demoOpen ? "Hide" : "Play"} the ${project.title} demo`}
+                  >
+                    {thumbImage}
+                    <span className="proj__play" aria-hidden="true">
+                      {demoOpen ? "■" : "▶"} Demo
+                    </span>
+                  </button>
+                ) : (
+                  <a
+                    className="proj__thumb"
+                    href={project.article ?? outbound}
+                    target={project.article ? undefined : "_blank"}
+                    rel="noreferrer"
+                  >
+                    {thumbImage}
+                  </a>
+                )}
                 <div className="proj__body">
                   <p className="proj__kicker">
                     {project.area} · {project.dates}
@@ -112,13 +197,39 @@ export function ProjectsApp() {
                       ))}
                     </div>
                     <div className="proj__links">
+                      {project.video && (
+                        <button type="button" className="proj__link-btn" onClick={() => toggleDemo(project.id)}>
+                          {demoOpen ? "Hide demo" : "Watch demo ▶"}
+                        </button>
+                      )}
                       {project.article && <a href={project.article}>Read the research →</a>}
-                      <a href={`${profile.github}/${project.repo}`} target="_blank" rel="noreferrer">
-                        Source ↗
-                      </a>
+                      {project.site && (
+                        <a href={project.site} target="_blank" rel="noreferrer">
+                          Try it ↗
+                        </a>
+                      )}
+                      {source && (
+                        <a href={source} target="_blank" rel="noreferrer">
+                          Source ↗
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>
+                {project.video && demoOpen && (
+                  <div className="proj__demo" id={`demo-${project.id}`}>
+                    <video
+                      src={project.video}
+                      poster={project.image}
+                      controls
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      aria-label={`${project.title} demo recording`}
+                    />
+                  </div>
+                )}
               </article>
             );
           })}

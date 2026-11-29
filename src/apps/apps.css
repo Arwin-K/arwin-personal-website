@@ -529,7 +529,52 @@
   font-weight: 600;
 }
 
+.proj__link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* A thumbnail that plays a demo is a button, not a link. */
+.proj__thumb--video {
+  position: relative;
+  width: 100%;
+  padding: 0;
+  cursor: pointer;
+}
+
+.proj__play {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font: 600 10.5px var(--mono);
+  letter-spacing: 0.02em;
+}
+
+.proj__demo {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  background: #000;
+  border: 1px solid var(--frame);
+  border-radius: 5px;
+}
+
+.proj__demo video {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+}
+
 .proj__links a:hover,
+.proj__link-btn:hover,
 .entry__read:hover,
 .entry__title:hover {
   text-decoration: underline;
