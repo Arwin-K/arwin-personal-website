@@ -1,6 +1,6 @@
 import { Icon } from "../os/Icon";
 
-const FILE_NAME = "Arwin_Karir_Resume_October_2026.pdf";
+const FILE_NAME = "Arwin_Karir_Resume_ML.pdf";
 
 export function ResumeApp() {
   return (
