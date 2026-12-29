@@ -35,7 +35,7 @@ export default defineConfig({
   plugins: [react(), spotifyDevApi()],
   build: {
     rollupOptions: {
-      input: ["index.html", "cuda-research.html"],
+      input: ["index.html", "cuda-research.html", "open-model-gateway.html"],
     },
   },
 });

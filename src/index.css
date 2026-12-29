@@ -680,6 +680,7 @@ a {
 
 .research-site-header a:hover,
 .research-toc a:hover,
+.research-toc-mobile a:hover,
 .research-footer a:hover {
   color: var(--research-accent);
 }
@@ -762,7 +763,12 @@ a {
   text-transform: uppercase;
 }
 
-.research-toc a {
+.research-toc-mobile {
+  display: none;
+}
+
+.research-toc a,
+.research-toc-mobile a {
   padding: 5px 0;
   color: var(--research-muted);
   font-size: 12px;
@@ -1123,6 +1129,10 @@ a {
   background: var(--research-code-panel);
 }
 
+.research-codeblock + p {
+  margin-top: 25px;
+}
+
 .research-codeblock figcaption {
   padding: 10px 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
@@ -1305,6 +1315,27 @@ a {
   }
   .research-toc {
     display: none;
+  }
+  .research-toc-mobile {
+    display: block;
+    margin-bottom: 36px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--research-rule);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  .research-toc-mobile summary {
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .research-toc-mobile nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 12px;
+  }
+  .research-toc-mobile a {
+    padding: 10px 0;
+    font-size: 14px;
   }
 }
 

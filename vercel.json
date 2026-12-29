@@ -5,6 +5,8 @@
   ],
   "rewrites": [
     { "source": "/cuda-optimization-softmax", "destination": "/cuda-research.html" },
-    { "source": "/cuda-optimization-softmax/", "destination": "/cuda-research.html" }
+    { "source": "/cuda-optimization-softmax/", "destination": "/cuda-research.html" },
+    { "source": "/open-model-gateway", "destination": "/open-model-gateway.html" },
+    { "source": "/open-model-gateway/", "destination": "/open-model-gateway.html" }
   ]
 }

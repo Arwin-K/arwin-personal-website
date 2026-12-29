@@ -4,6 +4,7 @@ import { useIsMobile } from "./os/useIsMobile";
 import { WallpaperProvider } from "./os/WallpaperContext";
 import { ThemeProvider } from "./os/ThemeContext";
 import { CudaResearchPage } from "./apps/CudaResearchPage";
+import { GatewayResearchPage } from "./apps/GatewayResearchPage";
 
 export default function App() {
   const isMobile = useIsMobile();
@@ -11,6 +12,10 @@ export default function App() {
 
   if (pathname === "/cuda-optimization-softmax") {
     return <CudaResearchPage />;
+  }
+
+  if (pathname === "/open-model-gateway") {
+    return <GatewayResearchPage />;
   }
 
   return (

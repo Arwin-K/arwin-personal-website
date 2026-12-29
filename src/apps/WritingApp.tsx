@@ -2,6 +2,18 @@ import { Icon } from "../os/Icon";
 
 const articles = [
   {
+    title: "Open Model Gateway",
+    description:
+      "How often can a local router choose a 1.5B model and still match the quality of a 7B model? I compared seven policies on 500 prompts and traced their decisions back to the answers.",
+    date: "December 2026",
+    shortDate: "Dec 2026",
+    category: "LLM systems",
+    topics: ["DistilBERT", "Nemotron", "Ollama"],
+    href: "/open-model-gateway",
+    image: "/projects/open-model-gateway/routing-validation.png",
+    imageAlt: "Correct completion rates for seven routing policies on 500 matched prompts",
+  },
+  {
     title: "Optimizing Fused Causal Softmax in CUDA",
     description:
       "A reproducible study of work decomposition, warp-level reductions, launch configuration, profiler evidence, and end-to-end transformer attention performance.",
