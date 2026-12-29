@@ -21,7 +21,7 @@ export function GatewayResearchPage() {
   return (
     <ResearchPage
       title="Open Model Gateway"
-      subtitle="How often can a local router choose a 1.5B model and preserve the answer quality of a 7B model? A comparison of seven policies on Apple Silicon."
+      subtitle="How big a model do you need to multiply 7 by 8? One router picked 1.5 billion parameters. Another picked 7 billion. I tested seven routing policies to find out when the extra work pays off."
       category="LLM systems"
       date="December 2026"
       hardware="Apple Silicon"
@@ -43,20 +43,19 @@ export function GatewayResearchPage() {
       <section id="abstract" className="research-abstract">
         <h2>Abstract</h2>
         <p>
-          I built Open Model Gateway to make a decision before generation begins. Given a prompt, the gateway can run Qwen 2.5 locally at either 1.5 billion or 7 billion parameters. I wanted to know how much work the smaller model could take on while keeping the fraction of correct answers within three percentage points of always using the 7B model.
+          What caught my attention was the decision that came before the answer. NVIDIA Nemotron 3.5 Decision picked the smaller model with 99.87% confidence. I forced the gateway to consult its fallback, DistilBERT, on the same question. It estimated an 80.62% chance that the smaller model would get it right. Its cutoff was 82.2%.
         </p>
         <p>
-          I compared seven policies on the same 500 validation prompts. NVIDIA Nemotron 3.5 Decision returned a valid choice every time and sent 497 prompts to the 1.5B model. Those choices yielded 326 correct completions, or 65.2%. Always using the 7B model yielded 402, or 80.4%. A trained DistilBERT classifier reached the same 80.4% by selecting the 7B model for every prompt. The saved answers show where a better router could have made a difference.
+          I built Open Model Gateway to choose between two local Qwen 2.5 models before either starts generating an answer. On 500 matched validation prompts, Nemotron chose the 1.5B model 497 times and achieved 65.2% correct completions. DistilBERT chose the 7B model all 500 times and matched its 80.4% baseline. Yet both generators answered 306 of those prompts correctly. Why did the classifier send every request to 7B?
         </p>
       </section>
 
       <section className="research-summary" aria-labelledby="gateway-summary">
         <h2 id="gateway-summary">In brief</h2>
         <ul>
-          <li><strong>Both models succeeded on 306 prompts.</strong> A router could have used the smaller model on any of those requests without losing a correct answer.</li>
-          <li><strong>Only the 7B model succeeded on 96 prompts.</strong> Recognizing those requests was the hardest part of the routing problem.</li>
-          <li><strong>Neither candidate met both release criteria.</strong> Nemotron missed the quality target. DistilBERT missed the minimum 10% share of small-model requests.</li>
-          <li><strong>Decisions took time.</strong> Median routing latency was 10.8 ms for DistilBERT and 1,059.8 ms for Nemotron in their respective runs.</li>
+          <li><strong>114 prompts separated the models.</strong> Only 7B got 96 right. Only 1.5B got 18 right. On the other 386, the choice made no difference to the score.</li>
+          <li><strong>Each router met one release target.</strong> Nemotron sent 99.4% of prompts to 1.5B. DistilBERT preserved all 402 correct answers from the 7B baseline.</li>
+          <li><strong>Routing itself took time.</strong> Median decision latency was 10.8 ms for DistilBERT and 1,059.8 ms for Nemotron, a roughly 98-fold difference.</li>
         </ul>
       </section>
 
@@ -64,16 +63,16 @@ export function GatewayResearchPage() {
         <p className="research-section-label">01</p>
         <h2>What can a router know before generation?</h2>
         <p>
-          A question like “What is 7 times 8?” seems like an easy choice for the smaller model. A short programming prompt can be harder to judge. A single condition about duplicate values can determine whether a plausible implementation passes its tests. The router has to make its choice from the request alone, before either answer exists.
+          Take a simple programming task. Find the second-largest number in a list. For <code>[9, 9, 4]</code>, should the answer be 9 or 4? Add the word “distinct” and the answer is 4. One word changes which implementation passes the tests. A router has to spot that kind of difficulty from the request alone.
         </p>
         <p>
-          Running both generators would give me two answers to inspect, but it would also spend the very computation I wanted to avoid. I used that expensive procedure during evaluation. It gave me a pair of outcomes for each prompt and let me ask what would have happened if a policy had chosen the other model.
+          During evaluation I could afford to ask both models. That meant collecting 1,000 answers for 500 questions. For each question I could then check whether switching models would have rescued a wrong answer, spoiled a correct one, or left the score unchanged.
         </p>
         <Figure number={1} src={`${FIGURES}/local-routing.png`} alt="The CLI passes a prompt to a routing policy that selects either Qwen 2.5 1.5B or Qwen 2.5 7B.">
           The local request path. The policy chooses a generator, and Ollama runs the selected model. The comparison uses these two local tiers with paid generation disabled.
         </Figure>
         <p>
-          I set the release criteria before joining the decisions to the answers. A candidate had to send at least 50 of the 500 requests to the smaller model. The 7B reference got 402 right, so a three-point margin allowed a loss of at most 15 correct completions. That put the cutoff at 387. The two requirements rule out a policy that simply chooses the same model every time.
+          I set two requirements before joining the routing decisions to the answers. A candidate had to send at least 10% of requests to 1.5B and finish within three percentage points of the 7B baseline. On 500 prompts, that meant at least 50 small-model selections and at least 387 correct answers. The router could give up 15 of the 402 correct completions from always using 7B.
         </p>
       </section>
 
@@ -92,7 +91,7 @@ export function GatewayResearchPage() {
 
         <h3 className="research-subheading">One question, two decisions</h3>
         <p>
-          In a live Mac run, Nemotron chose the small tier with probability 0.9987. The chat command then produced the right answer. I repeated the routing step with the minimum choice probability set to 1.0, which forced the fallback on this request.
+          Back to 7 × 8. With the default Nemotron cutoff of zero, the gateway accepted its choice and Qwen 1.5B returned 56. I then raised the cutoff to 1.0. Even a 99.87% preference fell short of that deliberate test setting, so the gateway handed the same prompt to DistilBERT.
         </p>
         <CodeBlock label="Mac execution trace · Selected fields">{`
 Prompt: What is 7 times 8?
@@ -109,10 +108,10 @@ DistilBERT fallback
   Selected          = qwen2.5:7b
         `}</CodeBlock>
         <p>
-          The two models answer different questions. Nemotron distributes probability across the available choices. DistilBERT estimates the chance that each generator will answer correctly. Both generators can succeed on the same prompt, so those probabilities can add up to more than one. The classifier checks the cheaper tier first and stops at the first threshold it clears.
+          Read the first pair of numbers as a vote. Nemotron splits 100% between the two choices. DistilBERT makes two separate forecasts, and both models can get the same question right. Its estimates add up to 171.18%. The classifier checks the cheaper model first. Here it missed the small cutoff by 1.58 percentage points, then cleared the medium cutoff by 13.26 points.
         </p>
         <p>
-          The 0.90 setting describes the target accuracy among answers kept at a tier. I chose the thresholds from training predictions to reach that target. At the 0.822 cutoff, only 0.9% of training prompts qualified for the smaller model. That gave me an early indication of how few requests the classifier would send there. When neither local score clears its threshold and the frontier is disabled, the CLI records that it would have escalated and uses the strongest available local tier.
+          Why does a 90% accuracy target produce an 82.2% cutoff? The target applies to the whole group of requests a model keeps. I used predictions on training examples that each classifier fold had held back, then chose thresholds based on how often the retained answers were correct. Only 0.9% of training prompts cleared the small cutoff. When neither local score qualifies and the frontier is disabled, the CLI records that it would have escalated and uses the strongest available local model.
         </p>
       </section>
 
@@ -136,14 +135,14 @@ DistilBERT fallback
           Each task has its own scoring rule. For math, the scorer extracts the final numerical answer. For multiple choice, it looks for an explicit A–D selection. For Python, the generator sees the task description and the evaluator runs hidden tests in a bounded Docker container. A response that the scorer cannot parse remains in the denominator for correct completions.
         </p>
         <p>
-          That last distinction matters. The 1.5B model produced 324 correct answers and 19 parse errors. Dividing by the 481 binary-scored answers gives 67.4%. Dividing by all 500 requests gives 64.8%. I used the second measure because a request that produces an unusable answer still costs a turn.
+          Here’s how much the denominator matters. The 1.5B model returned 324 correct answers, 157 incorrect answers, and 19 responses the scorer could not parse. Among the 481 answers with a pass or fail score, accuracy was 67.4%. Across all 500 requests, the correct completion rate was 64.8%. I used the second measure because a user who gets an unusable answer still spent a turn.
         </p>
         <h3 className="research-subheading">Replaying a choice against a saved answer</h3>
         <p>
           I collected both local outputs with matched task templates and a 512-token cap. The December 22 run measured 500 live choices each for Nemotron and DistilBERT. I joined those decisions, earlier Laya and prompted-model decisions, and fixed or random choices to the saved outputs by prompt ID and tier.
         </p>
         <p>
-          This gives every policy the same answer when it selects the same tier on the same prompt. It also fixes the generation sample. The comparison estimates the effect of changing the choice given those particular answers. Measuring how long a user waits for a complete reply would require a separate live run.
+          Imagine two routers both choose 7B for question 42. They get credit for exactly the same saved answer. If one chooses 1.5B instead, its score changes only when the two saved answers differ in correctness. This isolates the effect of the routing choice. It also means the decision timings measure only the time to choose a model. I would need a live run to measure the wait for a complete reply.
         </p>
       </section>
 
@@ -151,13 +150,13 @@ DistilBERT fallback
         <p className="research-section-label">04</p>
         <h2>Where the smaller model was enough</h2>
         <p>
-          The difference between the two fixed baselines was 78 correct answers. That number hides a useful asymmetry. At least one model answered correctly on 420 prompts. Since the smaller model got 324 right and the larger model got 402 right, the overlap was 324 + 402 − 420 = 306.
+          At first glance, the 7B model won by 78 correct answers. I wanted to know where those 78 came from. At least one model succeeded on 420 prompts. Adding the two totals counts every shared success twice, so the overlap was 324 + 402 − 420 = 306. That leaves 96 successes unique to 7B and 18 unique to 1.5B. Subtracting 18 from 96 gives the original gap of 78.
         </p>
         <Figure number={2} src={`${FIGURES}/paired-outcomes.png`} alt="Both models answered 306 prompts correctly, only 1.5B answered 18 correctly, only 7B answered 96 correctly, and neither answered 80 correctly.">
           Paired outcomes derived from the two fixed baselines and the 420 prompts with a successful local answer in the validation report. Parse errors count as unsuccessful completions.
         </Figure>
         <p>
-          A router with perfect hindsight could have sent the 324 prompts that the small model solved to that model and the rest to the 7B model. It would have achieved 420 correct completions, or 84.0%, while using the small tier 64.8% of the time. That is a ceiling for choosing between these saved answers. A live router has to infer those outcomes from the prompt.
+          Suppose I could peek at the answers first. I’d send the 324 prompts that 1.5B solved to that model and give the remaining 176 to 7B. That would recover another 96 correct answers, for a total of 420 out of 500, or 84.0%. It’s the best possible score with these saved answers. The router would use 1.5B for 64.8% of requests, but it would need to know the outcomes in advance.
         </p>
         <ResultsTable
           caption="Table 2. Correct completions by task for the two fixed policies."
@@ -170,7 +169,7 @@ DistilBERT fallback
           ]}
         />
         <p>
-          Multiple choice contributed the largest net gain, with 34 additional correct answers in 200 requests. Even within one task, the larger model sometimes lost an answer the smaller one got right. Among the multiple-choice pairs with binary scores for both models, moving to 7B corrected 44 errors and introduced nine. A single rule based on task type would miss those reversals.
+          The largest gain came from multiple choice, where accuracy rose from 58% to 75%. Math went from 79.5% to 94.1%, and code went from 41.3% to 56.3%. Even in multiple choice, the larger model sometimes lost an answer the smaller model got right. Among pairs with a binary score for both models, switching to 7B corrected 44 errors and introduced nine. One additional response failed to parse on 7B, bringing the net gain to 34.
         </p>
         <Figure number={3} src={`${FIGURES}/routing-validation.png`} alt="DistilBERT, Laya, and always 7B achieved 80.4%. Random reached 72%, Nemotron 65.2%, and prompted and always 1.5B reached 64.8%.">
           The repository’s validation chart. The three policies at 80.4% made almost identical choices. The small-model counts below show how much work each policy actually moved.
@@ -189,10 +188,13 @@ DistilBERT fallback
           ]}
         />
         <p>
-          Nemotron chose the larger model just three times. Those substitutions added two correct answers over always using 1.5B. The gap to always using 7B was 15.2 percentage points. I resampled matched prompt groups 2,000 times, keeping each policy’s results paired with the baseline. The 95% interval for the difference ran from −19.2 to −11.4 points. Even the upper end fell well below the allowed loss of three points.
+          Look at the random policy for a moment. A seeded draw sent 240 requests to 1.5B and got 360 answers right. That was 34 more than Nemotron, although it also used 7B on 257 more requests. Nemotron switched to 7B just three times and picked up two correct answers over always using 1.5B. It finished 76 answers short of the 7B baseline.
         </p>
         <p>
-          DistilBERT and Laya preserved the baseline score, but neither reached 50 small selections. I kept DistilBERT as the default. Its decision record still tells the user when a request would have escalated, and its latency was the lowest among the measured routers.
+          How sensitive was that 15.2-point gap to the particular prompts I sampled? I drew 500 prompt groups with replacement 2,000 times, keeping each policy’s results paired with the baseline. The 95% bootstrap interval for Nemotron’s score minus the 7B score ran from −19.2 to −11.4 percentage points. Even the most favorable end of that interval missed the three-point margin.
+        </p>
+        <p>
+          DistilBERT and Laya preserved the baseline score, but neither reached 50 small selections. I kept DistilBERT as the default. It had the lowest measured decision latency and could still flag requests for escalation. The p50 column shows the median decision time. The p95 column shows the time within which 95% of decisions finished. For Nemotron, that was about 1.59 seconds before the selected model began answering.
         </p>
       </section>
 
@@ -215,14 +217,20 @@ DistilBERT fallback
           ]}
         />
         <p>
-          The Brier score averages the squared difference between each forecast and its outcome. The three rows describe different events, so I read each against its own task. In particular, the small model’s low calibration error tells us little about how many prompts clear its 0.822 threshold.
+          One bin makes the gap concrete. On 346 prompts, Nemotron assigned its top choice at least 90% probability. Its average confidence on those prompts was 97.1%. It picked the cheapest successful model 278 times, or 80.3%. That leaves 68 misses in its most confident group.
+        </p>
+        <p>
+          DistilBERT had a different problem. On 42 prompts it estimated an 80–90% chance that 1.5B would succeed. The smaller model actually got 38 of those 42 right, or 90.5%. Every one of those scores still fell below the 82.2% routing cutoff. The classifier had found a promising group, but the threshold kept it on 7B.
+        </p>
+        <p>
+          The Brier score averages the squared difference between each forecast and its outcome. For a prediction of 0.80, a correct answer contributes (0.80 − 1)² = 0.04. An incorrect answer contributes (0.80 − 0)² = 0.64. Each row in the table measures a different event, so the scores need to be read in that context.
         </p>
         <h3 className="research-subheading">Why the training mix changed</h3>
         <p>
           The first classifier had only seen benchmark questions. In the terminal, it gave “hello” and “prove the twin prime conjecture” similar scores. I added 849 everyday training prompts to 1,498 benchmark examples. For the everyday set, a separate Phi-4 model graded the two answers without seeing which generator wrote them. A score of four or five on a five-point rubric counted as a pass.
         </p>
         <p>
-          I tested the two classifiers on 177 everyday validation prompts with frontier escalation available in the evaluation. At the 0.90 target, the first classifier kept 80% on 7B with 71.1% accuracy among those retained. The retrained classifier kept 38% with 88.2% accuracy. The remaining requests would have escalated. That gain in accuracy came with a substantial drop in coverage.
+          I tested the two classifiers on 177 everyday validation prompts with frontier escalation available in the evaluation. At the 0.90 target, the first classifier kept 80% on 7B with 71.1% accuracy among those retained. The retrained classifier kept 38% with 88.2% accuracy. The 17.1-point gain in accuracy came at a cost. The share of requests that would have escalated rose from 20% to 62%.
         </p>
         <p>
           The earlier benchmark-only classifier also kept 72% of a 499-prompt validation set on 7B at 91.4% accuracy among those retained. This is the figure on my résumé. It describes a different experiment from the 500-prompt local comparison, where every request had to receive a local answer. The everyday grades also depend on the judge’s rubric and would benefit from a human audit.
@@ -248,7 +256,7 @@ DistilBERT fallback
           ]}
         />
         <p>
-          One paraphrase had a cosine score of 0.869. A near miss reached 0.887. Raising the retrieval cutoff enough to reject that near miss would also have discarded the useful paraphrase. The verifier accepted both paraphrases and rejected both near misses. Across all 12 queries, median latency rose by 15 ms relative to the disabled cache.
+          Here’s the awkward part. The capital-city paraphrase scored 0.869, while a math question with a changed number scored 0.887 against its cached match. Any retrieval threshold that rejected that math match would also have discarded the useful paraphrase. Laya estimated a 58.1% chance that the cached answer fit the paraphrase and 44.2% for the math question. The 50% cutoff separated them. Across all 12 queries, verified reuse added 15 ms to median latency relative to the disabled cache.
         </p>
         <p>
           A separate answer-verification cascade accepted nine responses. Eight matched the reference and one was wrong. Three prompts ended without an accepted answer. These small pilots expose concrete failure cases and the cost of checking them. Estimating a production hit rate would require a workload with realistic repetition and independently chosen thresholds.
@@ -272,7 +280,7 @@ DistilBERT fallback
           ]}
         />
         <p>
-          At concurrency 16, the 1.5B server produced 25,600 output tokens in 42.3 seconds. That works out to roughly 9.5 times its serial throughput. A user in that batch still waited a median of 444 ms for the first token, up from 31 ms in the serial run. The server completed more work per second while each request took longer.
+          At concurrency 16, the 1.5B server produced 25,600 output tokens in 42.3 seconds. That works out to roughly 9.5 times its serial throughput. Did each user get a reply 9.5 times faster? The median wait for the first token went from 31 ms to 444 ms, and the full reply took 3.22 seconds instead of 2.00. The server completed more work per second while each request took longer.
         </p>
         <p>
           The T4 numbers describe two specific serving configurations. The Mac routing comparison used Ollama and a different workload. Adding the two sets of timings would mix hardware, generation settings, and traffic patterns. To measure the actual benefit of routing, I would run the complete request path against a fixed arrival schedule and compare latency distributions at equal answer quality.
@@ -319,7 +327,10 @@ uv run --locked laya-gateway chat --show-route 'What is 7 times 8?'
       <section className="research-conclusion">
         <h2>Conclusion</h2>
         <p>
-          The 306 prompts that both generators answered correctly give the router room to save work. The 96 that only the 7B model answered correctly explain why choosing the smaller model almost every time was costly. In a future experiment, I would vary the threshold on training data and count how often the router sends a prompt to 1.5B when only 7B can solve it. I would choose a policy that minimizes those errors while sending at least 10% of requests to the smaller model. A fresh evaluation could then measure the full cost of each request, including the time spent making the decision.
+          For 7 × 8, the 1.5B model was enough. The 500-prompt comparison gave me a more precise question for the next router. On which requests would switching to 7B actually change the answer from wrong to right? That happened on 96 prompts. The reverse happened on 18.
+        </p>
+        <p>
+          I would train a classifier on those paired outcomes and use the training data to choose a threshold for the expected gain from switching models. Then I’d freeze the policy and test it on unseen prompts. The goal is still at least 10% of requests on 1.5B with a loss of at most three percentage points. This time I’d also measure the full wait from the moment a user presses Enter to the last token of the reply.
         </p>
       </section>
     </ResearchPage>
