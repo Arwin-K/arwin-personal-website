@@ -27,9 +27,9 @@ interface FeaturedProject {
 
 const featured: FeaturedProject[] = [
   {
-    id: "jev",
-    repo: "jev-llm-gateway",
-    title: "Jev LLM Gateway",
+    id: "open-model-gateway",
+    repo: "open-model-gateway",
+    title: "Open Model Gateway",
     area: "LLM systems",
     dates: "October 2026–present",
     description:

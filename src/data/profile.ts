@@ -12,7 +12,7 @@ export const profile = {
   instagram: "https://www.instagram.com/arwin_karir/",
   instagramHandle: "arwin_karir",
   blurb:
-    "I study Computer Engineering at the University of Toronto and build software across product engineering, LLM and GPU systems, and computer vision. At SellStatic, I ship reliable AI-ad workflows. My recent work includes Jev, a cost-aware LLM gateway; a faster CUDA attention kernel; LumiSense, a Raspberry Pi lighting-analysis system for the UofT Sustainability Office; and native Mac apps like DynamicIsland4Mac and Altman Meter.",
+    "I study Computer Engineering at the University of Toronto and build software across product engineering, LLM and GPU systems, and computer vision. At SellStatic, I ship reliable AI-ad workflows. My recent work includes Open Model Gateway, a cost-aware LLM gateway; a faster CUDA attention kernel; LumiSense, a Raspberry Pi lighting-analysis system for the UofT Sustainability Office; and native Mac apps like DynamicIsland4Mac and Altman Meter.",
   education: {
     school: "University of Toronto",
     degree: "BASc in Computer Engineering (PEY Co-op)",
