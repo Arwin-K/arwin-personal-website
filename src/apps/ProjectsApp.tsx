@@ -33,12 +33,12 @@ const featured: FeaturedProject[] = [
     area: "LLM systems",
     dates: "October 2026–present",
     description:
-      "A terminal app for routing prompts between local Qwen models on Apple Silicon, with a trained DistilBERT classifier and optional Nemotron routing.",
-    result: "Seven routing policies",
-    detail: "compared on 500 matched math, multiple-choice, and coding prompts",
+      "A terminal app that routes prompts between Qwen 2.5’s 1.5B and 7B models on Apple Silicon. I compared seven routing policies, including Nemotron and a DistilBERT classifier I trained.",
+    result: "306 of 500 prompts",
+    detail: "answered correctly by both models",
     image: "/projects/open-model-gateway/local-routing.png",
     imageAlt: "A router selects the 1.5B or 7B Qwen model for a local prompt",
-    tags: ["Python", "DistilBERT", "Ollama", "vLLM"],
+    tags: ["Python", "Ollama", "DistilBERT", "Nemotron"],
     article: "/open-model-gateway",
   },
   {

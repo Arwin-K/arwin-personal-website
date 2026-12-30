@@ -4,7 +4,7 @@ const articles = [
   {
     title: "Open Model Gateway",
     description:
-      "How often can a local router choose a 1.5B model and still match the quality of a 7B model? I compared seven policies on 500 prompts and traced their decisions back to the answers.",
+      "How big a model do you need to multiply 7 by 8? Two routers disagreed. I compared seven policies on 500 prompts to see when choosing the larger model paid off.",
     date: "December 2026",
     shortDate: "Dec 2026",
     category: "LLM systems",
